@@ -1,9 +1,4 @@
-!======================================================================
-! Device : CORE-SW1
-! Model  : 3650-24PS multilayer switch (add AC-POWER-SUPPLY first!) (Cisco Packet Tracer)
-! How    : CLI tab > paste ALL. If one line says '% Invalid input' at 'switchport trunk encapsulation', ignore it.
-! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
-!======================================================================
+! CORE-SW1 (3650-24PS). Add the AC power supply first, then paste this in the CLI tab.
 enable
 configure terminal
 hostname CORE-SW1

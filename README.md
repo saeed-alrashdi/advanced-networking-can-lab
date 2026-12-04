@@ -1,26 +1,26 @@
 # Advanced Networking Lab: AI-Assisted Campus Area Network (CAN) Design
 
-Semester project for Advanced Networking. The campus has three two-story academic buildings and an outdoor common area. The design was planned with GitHub Copilot as a design aid. Every Copilot answer was checked before use (see [copilot-design-log.md](copilot-design-log.md)). The network was built and tested in Cisco Packet Tracer.
+This is my Advanced Networking semester project. I designed a campus network for three two-story academic buildings and an outdoor common area. I used GitHub Copilot as a design aid and checked every answer before I used it (see [copilot-design-log.md](copilot-design-log.md)). I built and tested the network in Cisco Packet Tracer.
 
 | File | What it contains |
 |---|---|
 | [README.md](README.md) | This summary of the design |
-| [copilot-design-log.md](copilot-design-log.md) | Copilot prompts, what it recommended, and what was accepted, changed or rejected |
+| [copilot-design-log.md](copilot-design-log.md) | Copilot prompts, what it recommended, and what I accepted, changed or rejected |
 | [ip-addressing.md](ip-addressing.md) | Full VLSM plan, per-subnet calculations, static addresses, VLAN table |
 | [verification.md](verification.md) | 15 tests with expected and actual results |
-| [configs/](configs/) | One configuration file per network device + GUI settings for servers, APs and laptops |
-| [diagrams/](diagrams/) | Logical topology diagram and Packet Tracer topology screenshot |
-| [screenshots/](screenshots/) | Test evidence (test-01.png ... test-15.png) |
-| `campus-network.pkt` | Final Cisco Packet Tracer file |
+| [configs/](configs/) | One configuration file per network device, plus GUI settings for servers, APs and laptops |
+| [diagrams/](diagrams/) | Logical topology diagram |
+| [screenshots/](screenshots/) | Test screenshots |
+| `campus-network.pkt` | Final Packet Tracer file |
 
 ![Logical topology](diagrams/logical-topology.png)
 
 ## 1. Campus design
 
-The network uses a **hierarchical (core / distribution / access)** design.
+We used a hierarchical design (core, distribution and access).
 
-- **Access layer:** one switch closet on every floor of every building. Each closet has one or two Catalyst 2960-24TT switches. A second switch is added where a floor needs more than 24 ports (Building A floors 1 and 2, Building B floor 2).
-- **Distribution layer:** one Catalyst 3560-24PS multilayer switch per building (BLDGA-DIST1, BLDGB-DIST1, BLDGC-DIST1). It is the default gateway for that building's VLANs, hands out DHCP addresses and runs OSPF.
+- **Access layer:** one switch closet on every floor of every building. Each closet has one or two Catalyst 2960-24TT switches. A second switch is used where a floor needs more than 24 ports (Building A floors 1 and 2, Building B floor 2).
+- **Distribution layer:** one Catalyst 3560-24PS multilayer switch per building (BLDGA-DIST1, BLDGB-DIST1, BLDGC-DIST1). It is the default gateway for that building's VLANs, does DHCP and runs OSPF.
 - **Core layer:** CORE-SW1, a Catalyst 3650-24PS in the Building A server room. It joins the three buildings, the server room and the firewall.
 - **Edge:** CAMPUS-FW1 (ASA 5506-X) with inside, outside and DMZ zones, then EDGE-RTR1 (2911) to the Internet provider (ISP-RTR1, simulated).
 
@@ -31,7 +31,7 @@ The network uses a **hierarchical (core / distribution / access)** design.
 | C | Humanities, Arts and Communication | 8 lecture rooms | 11 | - |
 | Outdoor common area | all users | - | - | wireless only |
 
-Building A also has the **server room** (core switch, firewall, edge router, server switch, servers, DMZ, UPS) and an **IT Sandbox** test bench.
+Building A also has the server room (core switch, firewall, edge router, server switch, servers, DMZ, UPS) and an IT Sandbox test bench.
 
 ## 2. Major network devices
 
@@ -56,7 +56,7 @@ End devices: 45 lab PCs, 27 lecture-room PCs, 43 office workstations, 43 network
 
 ## 3. VLAN strategy
 
-Each department has its own VLAN. That separates broadcast traffic and lets security rules be applied per department. VLANs stay inside their own building, because buildings are joined by routed links rather than trunks.
+Each department has its own VLAN so broadcasts stay small and we can set rules per department. VLANs stay inside their own building, because we joined the buildings with routed links, not trunks.
 
 | VLAN | Name | Network | Gateway | Built on |
 |---|---|---|---|---|
@@ -79,40 +79,42 @@ Each department has its own VLAN. That separates broadcast traffic and lets secu
 | 992 | MGMT-B | 10.50.4.160/28 | 10.50.4.161 | BLDGB-DIST1 |
 | 993 | MGMT-C | 10.50.4.176/29 | 10.50.4.177 | BLDGC-DIST1 |
 
-Trunks between access and distribution switches use 802.1Q with **native VLAN 999** (no hosts) and an **allowed-VLAN list**, so only the VLANs used on that floor cross the link. Unused switch ports are moved to VLAN 999 and shut down.
+Trunks between access and distribution switches use 802.1Q with native VLAN 999 (no hosts) and an allowed-VLAN list, so only the VLANs used on that floor go across the link. Unused switch ports are moved to VLAN 999 and shut down.
 
 ## 4. Addressing strategy
 
-- The campus block is **10.50.0.0/16**, divided with **VLSM**. The largest subnets are allocated first: wireless /24 and /25, departments /26 and /27, small groups /28 and /29, routed links /30.
-- Subnet size = today's devices + growth (50% for most, more for servers, management and the sandbox) + 1 gateway, rounded up to a power of two.
-- The **gateway is always the first usable address**. The first 5 addresses of every DHCP subnet are excluded.
-- **DHCP** (on the distribution switches) is used for PCs, printers and laptops. **Static** addresses are used for servers, switches' management interfaces, the DMZ and all routed links.
-- Used space: 10.50.0.0 to 10.50.4.207. Everything after that is free for growth. Full details: [ip-addressing.md](ip-addressing.md).
+- The campus block is **10.50.0.0/16**, split with **VLSM**. We started with the largest subnets: wireless /24 and /25, departments /26 and /27, small groups /28 and /29, routed links /30.
+- We sized each subnet from today's devices plus growth (50% for most, more for servers, management and the sandbox) plus 1 gateway, then rounded up to a power of two.
+- The gateway is always the first usable address. The first 5 addresses of every DHCP subnet are left out of the pool.
+- **DHCP** (on the distribution switches) is used for PCs, printers and laptops. **Static** addresses are used for servers, switch management, the DMZ and the routed links.
+- Used space: 10.50.0.0 to 10.50.4.207. The rest is free for growth. Full details: [ip-addressing.md](ip-addressing.md).
 
 ## 5. Routing protocol
 
-- **OSPF, process 1, single area 0** runs on CORE-SW1 and the three distribution switches over routed /30 links (router IDs 1.1.1.1, 2.2.2.2, 3.3.3.3, 4.4.4.4).
+- **OSPF process 1, single area 0** runs on CORE-SW1 and the three distribution switches over the /30 links (router IDs 1.1.1.1, 2.2.2.2, 3.3.3.3, 4.4.4.4).
 - `passive-interface default` stops OSPF hellos on user VLANs. Only the backbone links form neighbors.
-- CORE-SW1 has a static default route to CAMPUS-FW1 and advertises it into OSPF (`default-information originate`). Every building learns the way to the Internet automatically.
-- CAMPUS-FW1 uses static routes: 0.0.0.0/0 to EDGE-RTR1, and 10.50.0.0/16 back to CORE-SW1. The Packet Tracer ASA does not reliably run OSPF, so static routes were chosen (a validated Copilot correction).
+- CORE-SW1 has a static default route to CAMPUS-FW1 and advertises it into OSPF (`default-information originate`), so each building learns the way out.
+- CAMPUS-FW1 uses static routes: 0.0.0.0/0 to EDGE-RTR1, and 10.50.0.0/16 back to CORE-SW1. We used static routes on the firewall because OSPF on the Packet Tracer ASA is not reliable.
 - EDGE-RTR1 has a default route to the ISP. The ISP has a route back to the campus public block 203.0.113.0/29.
 
 ## 6. Wireless design
 
-- **One SSID everywhere: `CAMPUS-WIFI`**, secured with **WPA2-PSK using AES**. That is the strongest personal-mode option that both the Packet Tracer AccessPoint-PT and the WPC300N laptop card support. A real campus would use WPA2/WPA3-Enterprise with a RADIUS server (802.1X).
-- Access points on **both floors of every building** plus **AP-OUTDOOR-01** for the outdoor common area: 7 APs.
-- Non-overlapping channels 1, 6 and 11 are used so neighbouring APs do not interfere.
-- Each building has its own wireless VLAN and subnet (WLAN-A/B/C, WLAN-OUT). Users roam on one SSID, but broadcasts stay small.
+- **One SSID everywhere: `CAMPUS-WIFI`**, with **WPA2-PSK and AES**. That was the strongest option that worked on both the AccessPoint-PT and the WPC300N laptop card. A real campus would use WPA2/WPA3-Enterprise with RADIUS (802.1X).
+- We put an access point on both floors of every building, plus AP-OUTDOOR-01 for the outdoor area: 7 APs in total.
+- We used channels 1, 6 and 11 so neighbouring APs do not interfere.
+- Each building has its own wireless VLAN (WLAN-A/B/C, WLAN-OUT). Users can roam on the same SSID, but broadcasts stay small.
 
 ## 7. Internet connection
 
-CAMPUS-FW1 outside (203.0.113.2/29) -> EDGE-RTR1 -> ISP-RTR1 -> simulated Internet 192.0.2.0/24. **PAT** on the firewall translates all internal 10.50.0.0/16 traffic to the firewall's outside address. Internal users can reach Internet hosts. Internet hosts cannot start connections to internal hosts. Known issue: the firewall outside link to EDGE-RTR1 stays down in Packet Tracer, so the Internet tests failed. Details are in [verification.md](verification.md).
+CAMPUS-FW1 outside (203.0.113.2/29) goes to EDGE-RTR1, then ISP-RTR1, then the simulated Internet 192.0.2.0/24. **PAT** on the firewall translates internal 10.50.0.0/16 traffic to the firewall's outside address, so users can reach Internet hosts, but Internet hosts cannot start connections to internal hosts.
+
+The firewall outside link to EDGE-RTR1 kept going down in Packet Tracer, so the Internet tests (6, 9 and 10) failed. See [verification.md](verification.md).
 
 ## 8. DMZ design
 
 - The DMZ is a separate firewall zone (`dmz`, security level 50, 10.50.4.184/29) with **WEB-DMZ1** (public HTML server) and **PROXY-DMZ1**.
 - **Static NAT** publishes WEB-DMZ1 as **203.0.113.3**. ACL `OUTSIDE-IN` allows only HTTP (TCP 80) and ping to WEB-DMZ1 from the Internet. The rest of the DMZ subnet (DMZ-NET 10.50.4.184/29) is translated dynamically to the outside interface, so DMZ hosts can also reach the Internet.
-- Inside users can reach the DMZ (100 -> 50). The DMZ cannot start connections to inside (50 -> 100 is blocked). A hacked web server therefore cannot reach the file servers.
+- Inside users can reach the DMZ (100 -> 50). The DMZ cannot start connections to inside (50 -> 100 is blocked), so a hacked web server should not reach the file servers.
 
 ## 9. Security strategy
 
@@ -124,25 +126,25 @@ CAMPUS-FW1 outside (203.0.113.2/29) -> EDGE-RTR1 -> ISP-RTR1 -> simulated Intern
 | Management access control | ACL 10 on every switch/router VTY line | SSH only, and only from IT staff (VLAN 40) and the KMS admin console (VLAN 990) |
 | SSH v2 instead of Telnet | all switches and EDGE-RTR1 | Encrypted management |
 | Separate management VLANs | 990-993 | Switch management is not on user VLANs |
-| Native VLAN 999 + allowed lists | all trunks | Prevents VLAN hopping |
+| Native VLAN 999 + allowed lists | all trunks | Helps stop VLAN hopping |
 | Unused ports shut down in VLAN 999 | all switches | Nobody can plug into a spare port |
 | PortFast + BPDU Guard on access ports | access switches | Faster connections, blocks rogue switches |
 | WPA2-PSK AES | all APs | Encrypted wireless |
-| IDS/IPS sensor | IDS-IPS1 on the server segment | Represents the hardware IDS/IPS monitoring the server room (Packet Tracer has no stand-alone IDS appliance) |
+| IDS/IPS sensor | IDS-IPS1 on the server segment | Stands in for the hardware IDS/IPS in the server room (Packet Tracer has no stand-alone IDS appliance) |
 | Physical | server room, UPS1 | Locked room, power protection |
 
 Passwords in the configs (`cisco123`, `CampusLab2026`) are lab-only placeholders.
 
-## Packet Tracer limitations and how they were handled
+## Things Packet Tracer does not have
 
-| Limitation | How it was handled |
+| Limitation | What we did |
 |---|---|
 | No UPS, KVM/KMS or stand-alone IDS/IPS device | UPS1 is a labeled note; KMS-ADMIN1 is a PC on the management VLAN; IDS-IPS1 is a labeled Server-PT |
 | Servers have no proxy service | PROXY-DMZ1 is a labeled Server-PT in the DMZ |
-| ASA 5506-X does not reliably run OSPF in Packet Tracer | Static routes on the ASA + default route redistributed by CORE-SW1 |
-| WPA3 / 802.1X Enterprise need extra support (laptop card, RADIUS server) | WPA2-PSK AES used; WPA2/WPA3-Enterprise with RADIUS recommended for production |
-| Backbone fiber | Copper Gigabit links in Packet Tracer; single-mode fiber between buildings in a real campus |
-| Single core and single uplinks | Spare Gi0/2 ports on each distribution switch are reserved for a second core switch (future redundancy) |
+| ASA 5506-X does not reliably run OSPF in Packet Tracer | Static routes on the ASA, and CORE-SW1 advertises a default route |
+| WPA3 / 802.1X Enterprise need extra support (laptop card, RADIUS server) | We used WPA2-PSK AES. A real campus would use WPA2/WPA3-Enterprise with RADIUS |
+| Backbone fiber | Copper Gigabit links in Packet Tracer. A real campus would use single-mode fiber between buildings |
+| Single core and single uplinks | Spare Gi0/2 ports on each distribution switch are reserved for a second core switch later |
 
 ## How to rebuild
 

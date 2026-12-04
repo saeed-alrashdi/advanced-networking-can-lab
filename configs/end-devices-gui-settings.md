@@ -1,6 +1,6 @@
 # GUI settings for Packet Tracer end devices (no CLI on these)
 
-All servers: click the server > Desktop tab > IP Configuration > Static.
+These devices have no CLI, so the settings go in the GUI. All servers: click the server > Desktop tab > IP Configuration > Static.
 
 | Device | IPv4 address | Subnet mask | Default gateway | DNS server | Services (Services tab) |
 |---|---|---|---|---|---|

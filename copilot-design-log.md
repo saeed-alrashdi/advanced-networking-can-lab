@@ -1,6 +1,6 @@
 # GitHub Copilot Design Log
 
-GitHub Copilot was used as a design assistant. Every answer was checked against the project requirements, subnet math (Python `ipaddress`), and what Cisco Packet Tracer actually supports. Nothing was accepted just because Copilot produced it.
+I used GitHub Copilot Chat on github.com (Copilot Free) as a design aid. I checked each answer against the project requirements, the subnet math, and what Cisco Packet Tracer actually supports. I did not accept anything just because Copilot said it.
 
 Tool: GitHub Copilot Chat on github.com (Copilot Free)
 

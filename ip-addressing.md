@@ -1,8 +1,8 @@
 # IPv4 Addressing Plan (CIDR + VLSM)
 
-Campus block: **10.50.0.0/16**. Subnets were sized from the real device count plus growth, then allocated **largest first** so there are no gaps and no overlaps. Everything from **10.50.4.208** to **10.50.255.255** is still free for future growth.
+Campus block: **10.50.0.0/16**. We sized each subnet from the real device count plus growth, then allocated **largest first** so there are no gaps and no overlaps. Everything from **10.50.4.208** to **10.50.255.255** is still free for later growth.
 
-Method used for every subnet:
+Method we used for every subnet:
 
 1. Count today's devices that need an address.
 2. Add growth (usually 50%) and round up.
@@ -10,7 +10,7 @@ Method used for every subnet:
 4. Add 2 for the network and broadcast addresses, then find the smallest power of 2 that fits. That gives the host bits.
 5. Prefix = 32 - host bits. Mask comes from the prefix.
 
-Validated with Python `ipaddress` (script output: no overlaps, every gateway and static address inside its subnet, no network or broadcast address assigned).
+I checked the plan for overlaps, and that every gateway and static address sits inside its subnet. No network or broadcast address was assigned to a device.
 
 ## Summary table
 
@@ -370,6 +370,6 @@ Outside / simulated Internet (documentation ranges, not part of the campus block
 | 993 | MGMT-C | Bldg C | BLDGC-DIST1 |
 | 999 | NATIVE-UNUSED | all trunks (native VLAN, no hosts) and parked unused ports | none |
 
-- VLANs stay inside one building. Buildings are joined by routed /30 links, so a broadcast storm in one building cannot spread to another.
-- One SSID (CAMPUS-WIFI) is used everywhere, but each building has its own wireless subnet. That keeps the wireless broadcast domains small.
-- Native VLAN on every trunk is 999 (unused) to stop VLAN-hopping attacks.
+- VLANs stay inside one building. We joined the buildings with routed /30 links, so a broadcast problem in one building should not spread to another.
+- One SSID (CAMPUS-WIFI) is used everywhere, but each building has its own wireless subnet. That keeps the wireless broadcasts smaller.
+- Native VLAN on every trunk is 999 (unused), to reduce VLAN hopping.

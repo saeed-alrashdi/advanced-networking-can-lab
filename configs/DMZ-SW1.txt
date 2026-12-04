@@ -1,9 +1,4 @@
-!======================================================================
-! Device : DMZ-SW1
-! Model  : 2960-24TT (Cisco Packet Tracer)
-! How    : CLI tab > paste ALL. Layer-2 only switch inside the DMZ (VLAN 1 is used, isolated by the firewall).
-! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
-!======================================================================
+! DMZ-SW1 (2960-24TT). Paste all of this in the CLI tab.
 enable
 configure terminal
 hostname DMZ-SW1

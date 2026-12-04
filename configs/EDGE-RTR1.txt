@@ -1,9 +1,4 @@
-!======================================================================
-! Device : EDGE-RTR1
-! Model  : 2911 router (Cisco Packet Tracer)
-! How    : CLI tab > if asked 'initial configuration dialog?' type no + Enter, press Enter again, then paste ALL
-! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
-!======================================================================
+! EDGE-RTR1 (2911 router). Paste all of this in the CLI tab.
 enable
 configure terminal
 hostname EDGE-RTR1

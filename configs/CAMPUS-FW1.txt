@@ -1,13 +1,4 @@
-!======================================================================
-! Device : CAMPUS-FW1
-! Model  : ASA 5506-X (Cisco Packet Tracer)
-! How    : CLI tab. FIRST type these by hand:
-!            enable      (press Enter)
-!            Password:   (just press Enter, it is empty)
-!          THEN copy from 'configure terminal' down to the end and paste.
-!          Ignore an error on the 'no dhcpd enable inside' line if you see one.
-! Lab-only placeholder password (cisco123).
-!======================================================================
+! CAMPUS-FW1 (ASA 5506-X). Type enable (empty password), then paste from configure terminal.
 configure terminal
 hostname CAMPUS-FW1
 no dhcpd enable inside
