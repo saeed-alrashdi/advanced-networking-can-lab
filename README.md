@@ -106,12 +106,12 @@ Trunks between access and distribution switches use 802.1Q with **native VLAN 99
 
 ## 7. Internet connection
 
-CAMPUS-FW1 outside (203.0.113.2/29) -> EDGE-RTR1 -> ISP-RTR1 -> simulated Internet 192.0.2.0/24. **PAT** on the firewall translates all internal 10.50.0.0/16 traffic to the firewall's outside address. Internal users can reach Internet hosts. Internet hosts cannot start connections to internal hosts.
+CAMPUS-FW1 outside (203.0.113.2/29) -> EDGE-RTR1 -> ISP-RTR1 -> simulated Internet 192.0.2.0/24. **PAT** on the firewall translates all internal 10.50.0.0/16 traffic to the firewall's outside address. Internal users can reach Internet hosts. Internet hosts cannot start connections to internal hosts. Known issue: the firewall outside link to EDGE-RTR1 stays down in Packet Tracer, so the Internet tests failed. Details are in [verification.md](verification.md).
 
 ## 8. DMZ design
 
 - The DMZ is a separate firewall zone (`dmz`, security level 50, 10.50.4.184/29) with **WEB-DMZ1** (public HTML server) and **PROXY-DMZ1**.
-- **Static NAT** publishes WEB-DMZ1 as **203.0.113.3**. ACL `OUTSIDE-IN` allows only HTTP (TCP 80) and ping to WEB-DMZ1 from the Internet.
+- **Static NAT** publishes WEB-DMZ1 as **203.0.113.3**. ACL `OUTSIDE-IN` allows only HTTP (TCP 80) and ping to WEB-DMZ1 from the Internet. The rest of the DMZ subnet (DMZ-NET 10.50.4.184/29) is translated dynamically to the outside interface, so DMZ hosts can also reach the Internet.
 - Inside users can reach the DMZ (100 -> 50). The DMZ cannot start connections to inside (50 -> 100 is blocked). A hacked web server therefore cannot reach the file servers.
 
 ## 9. Security strategy
