@@ -1,6 +1,6 @@
 # Advanced Networking Lab: AI-Assisted Campus Area Network (CAN) Design
 
-This is my Advanced Networking semester project. I designed a campus network for three two-story academic buildings and an outdoor common area. I used GitHub Copilot as a design aid and checked every answer before I used it (see [copilot-design-log.md](copilot-design-log.md)). I built and tested the network in Cisco Packet Tracer.
+This is actually my advanced networking semester project that I did through this semester. In this project I designed a campus network for three two-story academic buildings and then some outdoor common area. I then used GitHub Copilot as help for the design and then checked every answer that Copilot gave me before I could use it (You can see copilot-design-log.md). I built and tested the network within the Cisco Packet Tracer tool that I downloaded earlier on when we were starting the semester.
 
 | File | What it contains |
 |---|---|
@@ -56,7 +56,7 @@ End devices: 45 lab PCs, 27 lecture-room PCs, 43 office workstations, 43 network
 
 ## 3. VLAN strategy
 
-Each department has its own VLAN so broadcasts stay small and we can set rules per department. VLANs stay inside their own building, because we joined the buildings with routed links, not trunks.
+For each of the departments it has its own VLAN, meaning that broadcasts stay very small and we can also adjust and set the rules according to each department. VLANs stay within their own building simply because we join the two buildings with routed links and not trunks.
 
 | VLAN | Name | Network | Gateway | Built on |
 |---|---|---|---|---|
@@ -84,8 +84,7 @@ Trunks between access and distribution switches use 802.1Q with native VLAN 999 
 ## 4. Addressing strategy
 
 - The campus block is **10.50.0.0/16**, split with **VLSM**. We started with the largest subnets: wireless /24 and /25, departments /26 and /27, small groups /28 and /29, routed links /30.
-- We sized each subnet from today's devices plus growth (50% for most, more for servers, management and the sandbox) plus 1 gateway, then rounded up to a power of two.
-- The gateway is always the first usable address. The first 5 addresses of every DHCP subnet are left out of the pool.
+- The way we sized each subnet is we used the devices we have today plus growth, which is 50% for most, more for the servers, management, and the sandbox, plus one gateway. I then rounded up to a power of two. The gateway is always the first usable address that we can get. The first five addresses of every DHCP subnet are actually left out of the pool.
 - **DHCP** (on the distribution switches) is used for PCs, printers and laptops. **Static** addresses are used for servers, switch management, the DMZ and the routed links.
 - Used space: 10.50.0.0 to 10.50.4.207. The rest is free for growth. Full details: [ip-addressing.md](ip-addressing.md).
 
@@ -94,12 +93,12 @@ Trunks between access and distribution switches use 802.1Q with native VLAN 999 
 - **OSPF process 1, single area 0** runs on CORE-SW1 and the three distribution switches over the /30 links (router IDs 1.1.1.1, 2.2.2.2, 3.3.3.3, 4.4.4.4).
 - `passive-interface default` stops OSPF hellos on user VLANs. Only the backbone links form neighbors.
 - CORE-SW1 has a static default route to CAMPUS-FW1 and advertises it into OSPF (`default-information originate`), so each building learns the way out.
-- CAMPUS-FW1 uses static routes: 0.0.0.0/0 to EDGE-RTR1, and 10.50.0.0/16 back to CORE-SW1. We used static routes on the firewall because OSPF on the Packet Tracer ASA is not reliable.
+- CAMPUS-FW1 uses static routes of 0.0.0.0/0 to EDGE-RTR1 and 10.50.0.0/16 back to CORE-SW1. I then used static routes on the firewall mainly because OSPF on the Packet Tracer ASA was not available.
 - EDGE-RTR1 has a default route to the ISP. The ISP has a route back to the campus public block 203.0.113.0/29.
 
 ## 6. Wireless design
 
-- **One SSID everywhere: `CAMPUS-WIFI`**, with **WPA2-PSK and AES**. That was the strongest option that worked on both the AccessPoint-PT and the WPC300N laptop card. A real campus would use WPA2/WPA3-Enterprise with RADIUS (802.1X).
+- One SSID was used everywhere (CAMPUS-WIFI, with WPA2-PSK and AES). That was the strongest option that I had to work with on both the AccessPoint-PT and the WPC300N laptop card. For a real campus that would use WPA2/WPA3-Enterprise with the RADIUS (802.1X).
 - We put an access point on both floors of every building, plus AP-OUTDOOR-01 for the outdoor area: 7 APs in total.
 - We used channels 1, 6 and 11 so neighbouring APs do not interfere.
 - Each building has its own wireless VLAN (WLAN-A/B/C, WLAN-OUT). Users can roam on the same SSID, but broadcasts stay small.
@@ -114,7 +113,7 @@ The firewall outside link to EDGE-RTR1 kept going down in Packet Tracer, so the 
 
 - The DMZ is a separate firewall zone (`dmz`, security level 50, 10.50.4.184/29) with **WEB-DMZ1** (public HTML server) and **PROXY-DMZ1**.
 - **Static NAT** publishes WEB-DMZ1 as **203.0.113.3**. ACL `OUTSIDE-IN` allows only HTTP (TCP 80) and ping to WEB-DMZ1 from the Internet. The rest of the DMZ subnet (DMZ-NET 10.50.4.184/29) is translated dynamically to the outside interface, so DMZ hosts can also reach the Internet.
-- Inside users can reach the DMZ (100 -> 50). The DMZ cannot start connections to inside (50 -> 100 is blocked), so a hacked web server should not reach the file servers.
+- The inside users can reach the DMZ (100 -> 50). The DMZ can also not start the connections to inside (50 -> 100 is blocked) and so a hacked web server should actually not go through to reach the file servers.
 
 ## 9. Security strategy
 

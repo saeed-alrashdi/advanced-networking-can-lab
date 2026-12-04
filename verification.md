@@ -22,7 +22,7 @@ I ran these tests in Cisco Packet Tracer. Screenshots are in `screenshots/`. The
 
 ## Problems we hit
 
-Tried this several times and it kept failing. From what we found, Packet Tracer tends to drop the VLAN list when the file loads, so we added them back. After that, DHCP worked. See screenshots/dhcp-fail.png.
+I tried multiple times and it was failing every time I tried. From what I did, the research, and what I found out is that Packet Tracer tends to drop the VLAN list when one has the files loading so I added them back. After that the DHCP worked perfectly well. See screenshots/dhcp-fail.png.
 
 I first guessed 10.50.3.70 for LABC-PC01 and the ping failed. The real address is 10.50.3.107.
 
@@ -30,4 +30,4 @@ LAPTOP-A1 first got 10.1.1.3 and the DHCP request failed. The AP port needed to 
 
 When I pasted the ASA config, the firewall left config mode if the paste included exit lines inside object blocks. I had to paste it again without those exits.
 
-We tried a new cable and shut/no shut on both sides but the outside link kept going down. Config looks right. Probably a PT issue with the ASA, left it as is. That is why tests 6, 9 and 10 failed. Extra screenshots: screenshots/test-06-fw.png and screenshots/test-06-edge.png.
+I tried a new cable and shut/no shut on both of the sides but then the outside link kept on dropping down. Config looks right when I was inspecting it carefully so probably a PT issue with the ASA, which I actually left as it was. That is why I had difficulties on tests 6, 9, and 10 and they failed me. Extra screenshots: screenshots/test-06-fw.png and screenshots/test-06-edge.png.
