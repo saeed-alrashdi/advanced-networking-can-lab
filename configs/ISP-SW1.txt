@@ -1,0 +1,12 @@
+!======================================================================
+! Device : ISP-SW1
+! Model  : 2960-24TT (Cisco Packet Tracer)
+! How    : CLI tab > paste ALL. Simulated Internet switch (not campus equipment).
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname ISP-SW1
+no ip domain-lookup
+end
+write memory

@@ -1,0 +1,63 @@
+!======================================================================
+! Device : CAMPUS-FW1
+! Model  : ASA 5506-X (Cisco Packet Tracer)
+! How    : CLI tab. FIRST type these by hand:
+!            enable      (press Enter)
+!            Password:   (just press Enter, it is empty)
+!          THEN copy from 'configure terminal' down to the end and paste.
+!          Ignore an error on the 'no dhcpd enable inside' line if you see one.
+! Lab-only placeholder password (cisco123).
+!======================================================================
+configure terminal
+hostname CAMPUS-FW1
+no dhcpd enable inside
+interface GigabitEthernet1/1
+ description OUTSIDE to EDGE-RTR1 G0/0
+ nameif outside
+ security-level 0
+ ip address 203.0.113.2 255.255.255.248
+ no shutdown
+ exit
+interface GigabitEthernet1/2
+ description INSIDE to CORE-SW1 Gi1/0/1
+ nameif inside
+ security-level 100
+ ip address 10.50.4.194 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet1/3
+ description DMZ to DMZ-SW1 Gi0/1
+ nameif dmz
+ security-level 50
+ ip address 10.50.4.185 255.255.255.248
+ no shutdown
+ exit
+route outside 0.0.0.0 0.0.0.0 203.0.113.1
+route inside 10.50.0.0 255.255.0.0 10.50.4.193
+object network INSIDE-NET
+ subnet 10.50.0.0 255.255.0.0
+ nat (inside,outside) dynamic interface
+ exit
+object network DMZ-NET
+ subnet 10.50.4.184 255.255.255.248
+ nat (dmz,outside) dynamic interface
+ exit
+object network WEB-DMZ1
+ host 10.50.4.186
+ nat (dmz,outside) static 203.0.113.3
+ exit
+access-list OUTSIDE-IN extended permit tcp any host 10.50.4.186 eq 80
+access-list OUTSIDE-IN extended permit icmp any host 10.50.4.186
+access-group OUTSIDE-IN in interface outside
+class-map inspection_default
+ match default-inspection-traffic
+ exit
+policy-map global_policy
+ class inspection_default
+  inspect icmp
+  exit
+ exit
+service-policy global_policy global
+enable password cisco123
+end
+write memory

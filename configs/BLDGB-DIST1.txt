@@ -1,0 +1,128 @@
+!======================================================================
+! Device : BLDGB-DIST1
+! Model  : 3560-24PS multilayer switch (Cisco Packet Tracer)
+! How    : CLI tab > paste ALL of this file > wait until it stops
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname BLDGB-DIST1
+no ip domain-lookup
+service password-encryption
+banner motd # Authorized users only - Campus Area Network lab #
+ip routing
+vlan 60
+ name ENGINEERING
+vlan 70
+ name MATH-SCI
+vlan 102
+ name WLAN-B
+vlan 992
+ name MGMT-B
+vlan 999
+ name NATIVE-UNUSED
+ exit
+interface GigabitEthernet0/1
+ description ROUTED link to CORE-SW1 Gi1/0/3
+ no switchport
+ ip address 10.50.4.202 255.255.255.252
+ no shutdown
+ exit
+interface FastEthernet0/1
+ description TRUNK to BLDGB-F1-SW1 Gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 60,70,102,992,999
+ no shutdown
+ exit
+interface FastEthernet0/2
+ description TRUNK to BLDGB-F2-SW1 Gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 60,102,992,999
+ no shutdown
+ exit
+interface FastEthernet0/3
+ description TRUNK to BLDGB-F2-SW2 Gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 70,992,999
+ no shutdown
+ exit
+interface range FastEthernet0/4 - 24
+ description UNUSED
+ shutdown
+ exit
+interface GigabitEthernet0/2
+ description UNUSED (spare uplink for redundancy)
+ shutdown
+ exit
+interface vlan 1
+ shutdown
+ exit
+interface vlan 60
+ description Gateway ENGINEERING
+ ip address 10.50.3.65 255.255.255.192
+ no shutdown
+ exit
+interface vlan 70
+ description Gateway MATH-SCI
+ ip address 10.50.3.193 255.255.255.224
+ no shutdown
+ exit
+interface vlan 102
+ description Gateway WLAN-B
+ ip address 10.50.1.1 255.255.255.0
+ no shutdown
+ exit
+interface vlan 992
+ description Gateway MGMT-B
+ ip address 10.50.4.161 255.255.255.240
+ no shutdown
+ exit
+ip dhcp excluded-address 10.50.3.65 10.50.3.69
+ip dhcp excluded-address 10.50.3.193 10.50.3.197
+ip dhcp excluded-address 10.50.1.1 10.50.1.5
+ip dhcp pool ENGINEERING
+ network 10.50.3.64 255.255.255.192
+ default-router 10.50.3.65
+ dns-server 10.50.4.72
+ exit
+ip dhcp pool MATH-SCI
+ network 10.50.3.192 255.255.255.224
+ default-router 10.50.3.193
+ dns-server 10.50.4.72
+ exit
+ip dhcp pool WLAN-B
+ network 10.50.1.0 255.255.255.0
+ default-router 10.50.1.1
+ dns-server 10.50.4.72
+ exit
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ network 10.50.0.0 0.0.255.255 area 0
+ exit
+ip domain-name campus.local
+username admin secret cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark MGMT-ONLY: IT staff VLAN 40 and server-room KMS VLAN 990
+access-list 10 permit 10.50.4.96 0.0.0.15
+access-list 10 permit 10.50.4.128 0.0.0.15
+access-list 10 deny any
+line vty 0 15
+ access-class 10 in
+ transport input ssh
+ login local
+ exit
+line con 0
+ logging synchronous
+ exit
+enable secret cisco123
+end
+write memory

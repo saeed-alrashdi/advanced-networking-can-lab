@@ -1,0 +1,100 @@
+!======================================================================
+! Device : BLDGA-F1-SW2
+! Model  : 2960-24TT (Cisco Packet Tracer)
+! How    : CLI tab > click in the window > paste ALL of this file (Ctrl+V) > wait until it stops
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname BLDGA-F1-SW2
+no ip domain-lookup
+service password-encryption
+banner motd # Authorized users only - Campus Area Network lab #
+vlan 10
+ name CS
+vlan 20
+ name BUSINESS
+vlan 50
+ name IT-SANDBOX
+vlan 991
+ name MGMT-A
+vlan 999
+ name NATIVE-UNUSED
+ exit
+interface range FastEthernet0/11 - 12
+ description CS - A103-PC to A104-PC
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/1 - 10
+ description BUSINESS - LABB-PC01 to LABB-PC10
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/13 - 14
+ description BUSINESS - A105-PC to A106-PC
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/15 - 16
+ description IT-SANDBOX - SANDBOX-PC1 to SANDBOX-PC2
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/17 - 24
+ description UNUSED - shut for security
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface GigabitEthernet0/1
+ description TRUNK uplink to BLDGA-DIST1 Fa0/2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,50,991,999
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description UNUSED
+ shutdown
+ exit
+interface vlan 1
+ shutdown
+ exit
+interface vlan 991
+ description Management MGMT-A
+ ip address 10.50.4.147 255.255.255.240
+ no shutdown
+ exit
+ip default-gateway 10.50.4.145
+ip domain-name campus.local
+username admin secret cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark MGMT-ONLY: IT staff VLAN 40 and server-room KMS VLAN 990
+access-list 10 permit 10.50.4.96 0.0.0.15
+access-list 10 permit 10.50.4.128 0.0.0.15
+access-list 10 deny any
+line vty 0 15
+ access-class 10 in
+ transport input ssh
+ login local
+ exit
+line con 0
+ logging synchronous
+ exit
+enable secret cisco123
+end
+write memory

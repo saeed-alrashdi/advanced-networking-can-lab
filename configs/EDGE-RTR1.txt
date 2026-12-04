@@ -1,0 +1,46 @@
+!======================================================================
+! Device : EDGE-RTR1
+! Model  : 2911 router (Cisco Packet Tracer)
+! How    : CLI tab > if asked 'initial configuration dialog?' type no + Enter, press Enter again, then paste ALL
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname EDGE-RTR1
+no ip domain-lookup
+service password-encryption
+banner motd # Authorized users only - Campus Area Network lab #
+interface GigabitEthernet0/0
+ description To CAMPUS-FW1 G1/1 (outside)
+ ip address 203.0.113.1 255.255.255.248
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Internet uplink to ISP-RTR1 G0/0
+ ip address 198.51.100.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ shutdown
+ exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+ip domain-name campus.local
+username admin secret cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark MGMT-ONLY: IT staff VLAN 40 and server-room KMS VLAN 990
+access-list 10 permit 10.50.4.96 0.0.0.15
+access-list 10 permit 10.50.4.128 0.0.0.15
+access-list 10 permit host 203.0.113.2
+access-list 10 deny any
+line vty 0 4
+ access-class 10 in
+ transport input ssh
+ login local
+ exit
+line con 0
+ logging synchronous
+ exit
+enable secret cisco123
+end
+write memory

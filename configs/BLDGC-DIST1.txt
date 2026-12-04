@@ -1,0 +1,120 @@
+!======================================================================
+! Device : BLDGC-DIST1
+! Model  : 3560-24PS multilayer switch (Cisco Packet Tracer)
+! How    : CLI tab > paste ALL of this file > wait until it stops
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname BLDGC-DIST1
+no ip domain-lookup
+service password-encryption
+banner motd # Authorized users only - Campus Area Network lab #
+ip routing
+vlan 80
+ name HUMANITIES
+vlan 90
+ name ARTS-COMM
+vlan 103
+ name WLAN-C
+vlan 993
+ name MGMT-C
+vlan 999
+ name NATIVE-UNUSED
+ exit
+interface GigabitEthernet0/1
+ description ROUTED link to CORE-SW1 Gi1/0/4
+ no switchport
+ ip address 10.50.4.206 255.255.255.252
+ no shutdown
+ exit
+interface FastEthernet0/1
+ description TRUNK to BLDGC-F1-SW1 Gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 80,90,103,993,999
+ no shutdown
+ exit
+interface FastEthernet0/2
+ description TRUNK to BLDGC-F2-SW1 Gi0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 80,90,103,993,999
+ no shutdown
+ exit
+interface range FastEthernet0/3 - 24
+ description UNUSED
+ shutdown
+ exit
+interface GigabitEthernet0/2
+ description UNUSED (spare uplink for redundancy)
+ shutdown
+ exit
+interface vlan 1
+ shutdown
+ exit
+interface vlan 80
+ description Gateway HUMANITIES
+ ip address 10.50.3.225 255.255.255.224
+ no shutdown
+ exit
+interface vlan 90
+ description Gateway ARTS-COMM
+ ip address 10.50.4.1 255.255.255.224
+ no shutdown
+ exit
+interface vlan 103
+ description Gateway WLAN-C
+ ip address 10.50.2.1 255.255.255.128
+ no shutdown
+ exit
+interface vlan 993
+ description Gateway MGMT-C
+ ip address 10.50.4.177 255.255.255.248
+ no shutdown
+ exit
+ip dhcp excluded-address 10.50.3.225 10.50.3.229
+ip dhcp excluded-address 10.50.4.1 10.50.4.5
+ip dhcp excluded-address 10.50.2.1 10.50.2.5
+ip dhcp pool HUMANITIES
+ network 10.50.3.224 255.255.255.224
+ default-router 10.50.3.225
+ dns-server 10.50.4.72
+ exit
+ip dhcp pool ARTS-COMM
+ network 10.50.4.0 255.255.255.224
+ default-router 10.50.4.1
+ dns-server 10.50.4.72
+ exit
+ip dhcp pool WLAN-C
+ network 10.50.2.0 255.255.255.128
+ default-router 10.50.2.1
+ dns-server 10.50.4.72
+ exit
+router ospf 1
+ router-id 4.4.4.4
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ network 10.50.0.0 0.0.255.255 area 0
+ exit
+ip domain-name campus.local
+username admin secret cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark MGMT-ONLY: IT staff VLAN 40 and server-room KMS VLAN 990
+access-list 10 permit 10.50.4.96 0.0.0.15
+access-list 10 permit 10.50.4.128 0.0.0.15
+access-list 10 deny any
+line vty 0 15
+ access-class 10 in
+ transport input ssh
+ login local
+ exit
+line con 0
+ logging synchronous
+ exit
+enable secret cisco123
+end
+write memory

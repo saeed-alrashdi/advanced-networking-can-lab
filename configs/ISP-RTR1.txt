@@ -1,0 +1,23 @@
+!======================================================================
+! Device : ISP-RTR1
+! Model  : 2911 router (Cisco Packet Tracer)
+! How    : CLI tab > type no + Enter at the dialog, press Enter, then paste ALL. Simulates the Internet provider.
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname ISP-RTR1
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description To campus EDGE-RTR1 G0/1
+ ip address 198.51.100.1 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Simulated Internet LAN
+ ip address 192.0.2.1 255.255.255.0
+ no shutdown
+ exit
+ip route 203.0.113.0 255.255.255.248 198.51.100.2
+end
+write memory

@@ -1,0 +1,83 @@
+!======================================================================
+! Device : SRV-SW1
+! Model  : 2960-24TT (Cisco Packet Tracer)
+! How    : CLI tab > paste ALL
+! Lab-only placeholder passwords (cisco123). Never reuse on real gear.
+!======================================================================
+enable
+configure terminal
+hostname SRV-SW1
+no ip domain-lookup
+service password-encryption
+banner motd # Authorized users only - Campus Area Network lab #
+vlan 200
+ name SERVERS
+vlan 990
+ name MGMT-CORE
+vlan 999
+ name NATIVE-UNUSED
+ exit
+interface range FastEthernet0/1 - 8
+ description SERVERS - APP-SRV1 to IDS-IPS1
+ switchport mode access
+ switchport access vlan 200
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/9 - 19
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface FastEthernet0/20
+ description MGMT-CORE - KMS-ADMIN1 console
+ switchport mode access
+ switchport access vlan 990
+ spanning-tree portfast
+ no shutdown
+ exit
+interface range FastEthernet0/21 - 24
+ description UNUSED
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+interface GigabitEthernet0/1
+ description TRUNK uplink to CORE-SW1 Gi1/0/5
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 200,990,999
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ shutdown
+ exit
+interface vlan 1
+ shutdown
+ exit
+interface vlan 990
+ ip address 10.50.4.130 255.255.255.240
+ no shutdown
+ exit
+ip default-gateway 10.50.4.129
+ip domain-name campus.local
+username admin secret cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+access-list 10 remark MGMT-ONLY: IT staff VLAN 40 and server-room KMS VLAN 990
+access-list 10 permit 10.50.4.96 0.0.0.15
+access-list 10 permit 10.50.4.128 0.0.0.15
+access-list 10 deny any
+line vty 0 15
+ access-class 10 in
+ transport input ssh
+ login local
+ exit
+line con 0
+ logging synchronous
+ exit
+enable secret cisco123
+end
+write memory
