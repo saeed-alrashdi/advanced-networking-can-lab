@@ -14,6 +14,7 @@ This is actually my advanced networking semester project that I did through this
 | `campus-network.pkt` | Final Packet Tracer file |
 
 ![Logical topology](diagrams/logical-topology.png)
+A screenshot of the whole Packet Tracer topology is in [screenshots/packet-tracer-topology.png](screenshots/packet-tracer-topology.png).
 
 ## 1. Campus design
 
